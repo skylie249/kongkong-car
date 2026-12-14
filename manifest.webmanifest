@@ -1,0 +1,17 @@
+{
+  "name": "콩콩펫 붕붕카",
+  "short_name": "콩콩펫 붕붕카",
+  "description": "콩콩펫런 친구가 붕붕카를 몰고 언덕과 출렁다리를 넘는 물리 자동차 게임",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#bfe8ff",
+  "theme_color": "#ff8fb1",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

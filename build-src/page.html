@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<title>콩콩펫 붕붕카</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ff8fb1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="콩콩펫 붕붕카">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="https://games.nexalab.app/playtime.js" charset="utf-8" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 장난감 자동차를 타고 언덕과 출렁다리를 넘는 소풍, 12살 눈높이
+IDEA: 콩콩펫런 친구가 작은 붕붕카를 몰고 친구 집까지 가요. 앞으로·뒤로 단추 두 개뿐
+COLOUR and TYPE: 월드마다 바뀌는 파스텔 하늘 + 크림 카드 #fff8ec, 분홍 테두리 / Jua
+LAYOUT: 화면 가득 캔버스, 위에 진행 막대와 간식, 아래 양쪽 구석에 큰 페달 단추
+*/
+:root{--c1:#ffe1ec;--c2:#fff4dc;--fr:#ff7fa8;--ink:#3b2414;--soft:#7a5a40;--card:#fff8ec}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#bfe8ff;color:var(--ink);font:17px/1.35 "Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+button{font:inherit;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #3b7bd9;outline-offset:2px}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;left:0;right:0;top:0;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));display:flex;align-items:center;gap:8px;pointer-events:none}
+#hud>*{pointer-events:auto}
+.pill{background:rgba(255,248,236,.92);border:3px solid var(--fr);border-radius:999px;padding:3px 12px;font-size:18px;white-space:nowrap}
+#prog{flex:1;height:14px;background:rgba(255,255,255,.7);border:3px solid var(--fr);border-radius:999px;position:relative;min-width:60px}
+#progF{position:absolute;left:0;top:0;bottom:0;background:var(--fr);border-radius:999px;width:0}
+#progC{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;left:0;font-size:20px;line-height:26px;text-align:center}
+.ib{width:46px;height:46px;border-radius:50%;border:3px solid var(--fr);background:#fff8ec;font-size:22px;padding:0;flex:none}
+.ped{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));width:clamp(96px,17vmin,150px);height:clamp(96px,17vmin,150px);border-radius:30px;border:5px solid #fff;font-size:clamp(40px,7vmin,64px);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 0 rgba(0,0,0,.18);touch-action:none;opacity:.92}
+.ped span{font-size:15px;display:block;margin-top:-6px}
+.ped>div{display:flex;flex-direction:column;align-items:center;line-height:1}
+#bBack{left:max(14px,env(safe-area-inset-left));background:#7cc8ff}
+#bGo{right:max(14px,env(safe-area-inset-right));background:#ff7fa8}
+.ped.on{transform:translateY(4px) scale(.96);box-shadow:0 2px 0 rgba(0,0,0,.18);opacity:1}
+#play.hide{display:none}
+@media (max-width:560px){#hTime{display:none}#hud{gap:5px}.pill{font-size:16px;padding:2px 8px}}
+#toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);font-size:clamp(30px,7vmin,54px);color:#fff;-webkit-text-stroke:2px var(--fr);text-shadow:0 4px 0 var(--fr);pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap}
+#toast.on{opacity:1}
+.ov{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));background:rgba(59,36,20,.35)}
+.ov.on{display:flex}
+.ov.full{background:linear-gradient(160deg,var(--c1),var(--c2))}
+.card{background:var(--card);border:5px solid var(--fr);border-radius:28px;padding:16px 18px;width:min(460px,100%);max-height:100%;overflow:auto;text-align:center;display:flex;flex-direction:column;gap:10px}
+.card.wide{width:min(680px,100%)}
+h1{margin:0;font-size:clamp(34px,8vmin,54px);color:#fff;-webkit-text-stroke:2px var(--fr);text-shadow:0 4px 0 var(--fr);font-weight:normal;line-height:1.1}
+h2{margin:0;font-size:28px;font-weight:normal;color:var(--fr)}
+p{margin:0}
+.note{font-size:15px;color:var(--soft)}
+.btn{background:#fff;border:4px solid var(--fr);border-radius:18px;min-height:52px;padding:6px 14px;font-size:20px;box-shadow:0 4px 0 var(--fr)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--fr)}
+.btn.main{background:var(--fr);color:#fff;font-size:24px}
+.btn small{display:block;font-size:14px;opacity:.85}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+#homeArt{width:100%;height:clamp(90px,22vh,170px);display:block}
+.tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.tabs button{border:3px solid var(--fr);border-radius:999px;background:#fff;padding:4px 12px;min-height:44px;font-size:16px}
+.tabs button.sel{background:var(--fr);color:#fff}
+.tabs button[disabled]{opacity:.45;cursor:default}
+#stGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stb{border:4px solid var(--fr);border-radius:18px;background:#fff;min-height:74px;font-size:24px;padding:4px;box-shadow:0 4px 0 var(--fr)}
+.stb small{display:block;font-size:14px;letter-spacing:1px}
+.stb[disabled]{opacity:.45;box-shadow:none;cursor:default}
+.stb.next{background:#fff0f5;outline:3px dashed var(--fr);outline-offset:2px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.pk{border:4px solid #e8d6c6;border-radius:18px;background:#fff;padding:6px;font-size:16px;line-height:1.2}
+.pk canvas{width:100%;height:64px;display:block}
+.pk.sel{border-color:var(--fr);background:#fff0f5}
+.pk small{display:block;font-size:13px;color:var(--soft)}
+.paints{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.paints button{width:42px;height:42px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #d9c2ae}
+.paints button.sel{box-shadow:0 0 0 4px var(--ink)}
+#garArt{width:100%;height:150px;display:block;background:linear-gradient(#cdeeff,#fff4dc);border-radius:18px}
+.big{font-size:30px}
+.snk{font-size:28px;letter-spacing:4px}
+.new{color:#fff;background:#ff5a8c;border-radius:999px;padding:2px 12px;font-size:16px;align-self:center}
+#gArt{width:100%;height:150px;display:block;background:#fff;border-radius:18px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="play" class="hide">
+ <div id="hud">
+  <button class="ib" id="bPause" type="button" aria-label="잠깐 멈춤">⏸</button>
+  <span class="pill" id="hStage">1-1</span>
+  <div id="prog"><div id="progF"></div><div id="progC">🚗</div></div>
+  <span class="pill" id="hSnack">🍪 0/3</span>
+  <span class="pill" id="hTime">0.0초</span>
+  <button class="ib" id="bRetry" type="button" aria-label="다시 하기">↺</button>
+ </div>
+ <button class="ped" id="bBack" type="button" aria-label="뒤로 (왼쪽 화살표)"><div>◀<span>뒤로</span></div></button>
+ <button class="ped" id="bGo" type="button" aria-label="앞으로 (오른쪽 화살표)"><div>▶<span>앞으로</span></div></button>
+ <div id="toast"></div>
+</div>
+
+<div class="ov full on" id="o-home"><div class="card wide">
+ <h1>콩콩펫 붕붕카</h1>
+ <canvas id="homeArt"></canvas>
+ <p class="note" id="hNote">언덕과 출렁다리를 넘어 친구 집까지 붕붕!</p>
+ <button class="btn main" id="hGo" type="button">출발!<small id="hGoInfo"></small></button>
+ <div class="row3">
+  <button class="btn" id="hMap" type="button">스테이지</button>
+  <button class="btn" id="hGar" type="button">차고</button>
+  <button class="btn" id="hHelp" type="button">놀이 방법</button>
+ </div>
+ <div class="row2">
+  <button class="btn" id="hMus" type="button">음악</button>
+  <button class="btn" id="hSnd" type="button">효과음</button>
+ </div>
+ <p class="note" id="hCandy"></p>
+</div></div>
+
+<div class="ov full" id="o-map"><div class="card wide">
+ <h2>스테이지 고르기</h2>
+ <div class="tabs" id="wTabs"></div>
+ <p class="note" id="wNote"></p>
+ <div id="stGrid"></div>
+ <button class="btn" data-home type="button">처음 화면</button>
+</div></div>
+
+<div class="ov full" id="o-gar"><div class="card wide">
+ <h2>차고</h2>
+ <canvas id="garArt"></canvas>
+ <p class="note" id="garCandy"></p>
+ <p>운전할 친구</p>
+ <div class="picks" id="frList"></div>
+ <p>자동차</p>
+ <div class="picks" id="carList"></div>
+ <p>색칠하기</p>
+ <div class="paints" id="paintList"></div>
+ <button class="btn" data-home type="button">처음 화면</button>
+</div></div>
+
+<div class="ov" id="o-pause"><div class="card">
+ <h2>잠깐 쉬어요</h2>
+ <button class="btn main" id="pGo" type="button">계속하기</button>
+ <div class="row2"><button class="btn" id="pMus" type="button">음악</button><button class="btn" id="pSnd" type="button">효과음</button></div>
+ <div class="row2"><button class="btn" id="pRe" type="button">다시 하기</button><button class="btn" id="pMap" type="button">스테이지</button></div>
+</div></div>
+
+<div class="ov" id="o-clear"><div class="card">
+ <h2 id="cTitle">도착!</h2>
+ <span class="new" id="cNew" style="display:none">새 기록!</span>
+ <p class="snk" id="cSnk"></p>
+ <p class="big" id="cTime"></p>
+ <p class="note" id="cInfo"></p>
+ <button class="btn main" id="cNext" type="button">다음 스테이지</button>
+ <div class="row2"><button class="btn" id="cAgain" type="button">다시 하기</button><button class="btn" id="cMap" type="button">스테이지</button></div>
+</div></div>
+
+<div class="ov" id="o-fail"><div class="card">
+ <h2 id="fTitle">앗!</h2>
+ <p class="note" id="fInfo"></p>
+ <button class="btn main" id="fAgain" type="button">다시 하기</button>
+ <button class="btn" id="fMap" type="button">스테이지</button>
+</div></div>
+
+<div class="ov" id="o-guide"><div class="card">
+ <h2 id="gTitle"></h2>
+ <canvas id="gArt"></canvas>
+ <p id="gText" style="white-space:pre-line"></p>
+ <div class="row2"><button class="btn" id="gPrev" type="button">이전</button><button class="btn main" id="gNext" type="button">다음</button></div>
+</div></div>
+
+<script>
+/*@@CHARS@@*/
+/*@@PHYS@@*/
+/*@@STAGES@@*/
+/*@@GAME@@*/
+</script>
+</body>
+</html>
